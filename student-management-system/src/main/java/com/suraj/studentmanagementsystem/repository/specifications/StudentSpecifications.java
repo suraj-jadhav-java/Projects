@@ -50,4 +50,10 @@ public class StudentSpecifications {
             return criteriaBuilder.equal(root.get("dateOfBirth"), date);
         }));
     }
+
+    public static Specification<StudDetailsEntity> hasCity(String city) {
+        return (((root, query, criteriaBuilder) -> {
+            return criteriaBuilder.equal(root.join("studAddressEntity").get("city"), city);
+        }));
+    }
 }

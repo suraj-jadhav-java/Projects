@@ -1,8 +1,6 @@
 package com.suraj.studentmanagementsystem.dto;
 
 import com.suraj.studentmanagementsystem.entity.Gender;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.OneToOne;
 
 import java.time.LocalDate;
 
@@ -13,7 +11,6 @@ public class StudDetailsDto {
     private Integer age;
     private String phoneNo;
 
-    @OneToOne(cascade = CascadeType.ALL)
     private StudAddressDto studAddressDto;
 
     private LocalDate dateOfBirth;

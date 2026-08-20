@@ -164,4 +164,38 @@ public class StudService {
         Page<StudDetailsDto> studDetailsDtoPage = page.map(mapper::toDto);
         return new PageResponse<>(studDetailsDtoPage);
     }
+
+    // get by city
+    public PageResponse<StudDetailsDto> getByCity(String city, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.hasCity(city), pageable);
+        Page<StudDetailsDto> detailsDto = page.map(entity -> mapper.toDto(entity));
+        return new PageResponse<>(detailsDto);
+    }
+
+    // update
+    public StudDetailsDto updateStudentById(long id, StudDetailsDto dto) {
+        StudDetailsEntity entity = repository.findById(id)
+                .orElseThrow(() -> new StudentNotFoundException("Student Not Found!"));
+
+        if(dto.getAge() != null) entity.setAge(dto.getAge());
+        if(dto.getStudName() != null) entity.setName(dto.getStudName());
+        if(dto.getEmail() != null) entity.setEmail(dto.getEmail());
+
+        if(dto.getGender() != null) entity.setGender(dto.getGender());
+        if(dto.getPhoneNo() != null) entity.setPhone(dto.getPhoneNo());
+        if(dto.getDateOfBirth() != null) entity.setDateOfBirth(dto.getDateOfBirth());
+
+        if(dto.getStudAddressDto() != null) {
+            if(dto.getStudAddressDto().getCity() != null) entity.getStudAddressEntity().setCity(dto.getStudAddressDto().getCity());
+            if(dto.getStudAddressDto().getState() != null) entity.getStudAddressEntity().setState(dto.getStudAddressDto().getState());
+            if(dto.getStudAddressDto().getCountry() != null) entity.getStudAddressEntity().setCountry(dto.getStudAddressDto().getCountry());
+
+            if(dto.getStudAddressDto().getDistrict() != null) entity.getStudAddressEntity().setDistrict(dto.getStudAddressDto().getDistrict());
+            if(dto.getStudAddressDto().getSubDistrict() != null) entity.getStudAddressEntity().setSubDistrict(dto.getStudAddressDto().getSubDistrict());
+        }
+
+        StudDetailsEntity studDetailsEntity = repository.save(entity);
+        return mapper.toDto(studDetailsEntity);
+    }
 }

@@ -107,4 +107,24 @@ public class StudController {
             ) {
         return service.getStudentByDOB(date, pageNo, pageSize);
     }
+
+    @GetMapping("/get-by-city")
+    public PageResponse<StudDetailsDto> getByCity(
+            @RequestParam String city,
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "5") @Min(5) int pageSize
+            ) {
+        return service.getByCity(city, pageNo,pageSize);
+    }
+
+    // UPDATE
+    @PutMapping("/update-student/{id}")
+    public ResponseEntity<StudDetailsDto> updateStudent(
+            @PathVariable long id,
+            @RequestBody StudDetailsDto dto
+    ) {
+        StudDetailsDto studDetailsDto = service.updateStudentById(id, dto);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(studDetailsDto);
+    }
 }
