@@ -198,4 +198,11 @@ public class StudService {
         StudDetailsEntity studDetailsEntity = repository.save(entity);
         return mapper.toDto(studDetailsEntity);
     }
+
+    // delete
+    public void deleteById(long id) {
+        StudDetailsEntity entity = repository.findById(id)
+                .orElseThrow(() -> new StudentNotFoundException("Student does not Exist!"));
+        repository.delete(entity);
+    }
 }

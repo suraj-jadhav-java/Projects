@@ -127,4 +127,10 @@ public class StudController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(studDetailsDto);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable long id) {
+        service.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
 }
