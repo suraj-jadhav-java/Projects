@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -49,8 +50,8 @@ public class StudController {
 
     @GetMapping("/get-all")
     public PageResponse<StudDetailsDto> getAll(
-                    @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
-                    @RequestParam(required = false, defaultValue = "5") @Min(1) int size)
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "5") @Min(1) int size)
     {
         return service.getAllStudents(pageNo, size);
     }
@@ -65,9 +66,45 @@ public class StudController {
     }
 
     @GetMapping("get-age-greater-than/{age}")
-    public PageResponse<StudDetailsDto> getAgeGreaterThan(@PathVariable @Min(1) @Max(150) int age,
-                                                          @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
-                                                          @RequestParam(required = false, defaultValue = "5") @Min(1) int pageSize) {
+    public PageResponse<StudDetailsDto> getAgeGreaterThan(
+            @PathVariable @Min(1) @Max(150) int age,
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "5") @Min(1) int pageSize) {
         return service.getStudentByAgeGreaterThan(age, pageNo, pageSize);
+    }
+
+    @GetMapping("/get-by-name")
+    public PageResponse<StudDetailsDto> getStudentByName(
+            @RequestParam String name,
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "5") @Min(1) int pageSize) {
+        return service.getStudentByName(name, pageNo, pageSize);
+    }
+
+    @GetMapping("/get-name-starting-with")
+    public PageResponse<StudDetailsDto> getNameStartingWith(
+            @RequestParam String name,
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "5") @Min(1) int pageSize) {
+        return service.getByNameStartingWith(name, pageNo, pageSize);
+    }
+
+    @GetMapping("/get-by-mail")
+    public ResponseEntity<StudDetailsDto> getStudentByMail(@RequestParam String mail) {
+        return service.getMail(mail);
+    }
+
+    @GetMapping("/get-by-phone")
+    public ResponseEntity<StudDetailsDto> getStudentByPhone(@RequestParam String phone) {
+        return service.getPhone(phone);
+    }
+
+    @GetMapping("/get-by-dob")
+    public PageResponse<StudDetailsDto> getStudentByDob(
+            @RequestParam LocalDate date,
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "5") int pageSize
+            ) {
+        return service.getStudentByDOB(date, pageNo, pageSize);
     }
 }

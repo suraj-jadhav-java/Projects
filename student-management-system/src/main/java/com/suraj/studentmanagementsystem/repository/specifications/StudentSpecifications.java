@@ -5,6 +5,8 @@ import com.suraj.studentmanagementsystem.entity.StudDetailsEntity;
 import org.springframework.beans.factory.BeanRegistry;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDate;
+
 public class StudentSpecifications {
 
     public static Specification<StudDetailsEntity> hasGender(Gender gender) {
@@ -19,5 +21,33 @@ public class StudentSpecifications {
         }));
     }
 
+    public static Specification<StudDetailsEntity> hasName(String name) {
+        return (((root, query, criteriaBuilder) -> {
+            return criteriaBuilder.equal(root.get("name"), name);
+        }));
+    }
 
+    public static Specification<StudDetailsEntity> startingWith(String name) {
+        return (((root, query, criteriaBuilder) -> {
+            return criteriaBuilder.like(root.get("name"), name + "%");
+        }));
+    }
+
+    public static Specification<StudDetailsEntity> hasEmail(String mail) {
+        return (((root, query, criteriaBuilder) -> {
+            return criteriaBuilder.equal(root.get("email"), mail);
+        }));
+    }
+
+    public static Specification<StudDetailsEntity> hasPhone(String number) {
+        return (((root, query, criteriaBuilder) -> {
+            return criteriaBuilder.equal(root.get("phone"), number);
+        }));
+    }
+
+    public static Specification<StudDetailsEntity> hasDOB(LocalDate date) {
+        return (((root, query, criteriaBuilder) -> {
+            return criteriaBuilder.equal(root.get("dateOfBirth"), date);
+        }));
+    }
 }

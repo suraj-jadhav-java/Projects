@@ -13,10 +13,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 @Service
@@ -107,6 +112,55 @@ public class StudService {
         Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by("age").ascending());
         Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.ageGreaterThanEqualTo(age), pageable);
         if(pageNo >= page.getTotalPages()) throw new InvalidPageException("page " + pageNo + " not Exist!");
+        Page<StudDetailsDto> studDetailsDtoPage = page.map(mapper::toDto);
+        return new PageResponse<>(studDetailsDtoPage);
+    }
+
+    // get Matching Name
+    public PageResponse<StudDetailsDto> getStudentByName(String name, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.hasName(name), pageable);
+        if(page.getTotalPages() > 0 && pageNo >= page.getTotalPages()) throw new InvalidPageException("page " + pageNo + " does not exist.");
+        Page<StudDetailsDto> studDetailsDto = page.map(mapper::toDto);
+        return new PageResponse<>(studDetailsDto);
+    }
+
+    // get Name Starting with
+    public PageResponse<StudDetailsDto> getByNameStartingWith(String name, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.startingWith(name), pageable);
+        if(page.getTotalPages() > 0 && pageNo >= page.getTotalPages()) throw new InvalidPageException("page " + pageNo + " does not exist.");
+        Page<StudDetailsDto> studDetailsDtoPage = page.map(mapper::toDto);
+        return new PageResponse<>(studDetailsDtoPage);
+    }
+
+    // get mail
+    public ResponseEntity<StudDetailsDto> getMail(String mail) {
+        Optional<StudDetailsEntity> optional = repository.findOne(StudentSpecifications.hasEmail(mail));
+        if(optional.isPresent()) {
+            StudDetailsDto dto =  mapper.toDto(optional.get());
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(dto);
+        }
+        else throw new StudentNotFoundException("Student Not Found with the Given mail");
+    }
+
+    // get phone
+    public ResponseEntity<StudDetailsDto> getPhone(String phone) {
+        Optional<StudDetailsEntity> optional = repository.findOne(StudentSpecifications.hasPhone(phone));
+        if(optional.isPresent()) {
+            StudDetailsDto dto =  mapper.toDto(optional.get());
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(dto);
+        }
+        else throw new StudentNotFoundException("Student Not Found with the Given phone");
+    }
+
+    // get matching DOB
+    public PageResponse<StudDetailsDto> getStudentByDOB(LocalDate date, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.hasDOB(date), pageable);
+        if(page.getTotalPages() > 0 && pageNo >= page.getTotalPages()) throw new InvalidPageException("page " + pageNo + "page Not exist!");
         Page<StudDetailsDto> studDetailsDtoPage = page.map(mapper::toDto);
         return new PageResponse<>(studDetailsDtoPage);
     }

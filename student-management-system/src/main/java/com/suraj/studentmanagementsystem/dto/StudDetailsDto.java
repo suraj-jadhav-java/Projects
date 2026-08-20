@@ -1,7 +1,6 @@
 package com.suraj.studentmanagementsystem.dto;
 
 import com.suraj.studentmanagementsystem.entity.Gender;
-import com.suraj.studentmanagementsystem.entity.StudAddressEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.OneToOne;
 
