@@ -4,6 +4,7 @@ import com.suraj.studentmanagementsystem.dto.PageResponse;
 import com.suraj.studentmanagementsystem.dto.StudDetailsDto;
 import com.suraj.studentmanagementsystem.entity.Gender;
 import com.suraj.studentmanagementsystem.service.StudService;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -57,9 +58,16 @@ public class StudController {
     @GetMapping("/get-matching-gender")
     public PageResponse<StudDetailsDto> getMatchingGender(
             @RequestParam Gender gender,
-            @RequestParam(required = false, defaultValue = "0") int pageNo,
-            @RequestParam(required = false, defaultValue = "3") int pageSize
+            @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+            @RequestParam(required = false, defaultValue = "3") @Min(1) int pageSize
     ) {
         return service.getStudentByMatchingGender(gender, pageNo, pageSize);
+    }
+
+    @GetMapping("get-age-greater-than/{age}")
+    public PageResponse<StudDetailsDto> getAgeGreaterThan(@PathVariable @Min(1) @Max(150) int age,
+                                                          @RequestParam(required = false, defaultValue = "0") @Min(0) int pageNo,
+                                                          @RequestParam(required = false, defaultValue = "5") @Min(1) int pageSize) {
+        return service.getStudentByAgeGreaterThan(age, pageNo, pageSize);
     }
 }

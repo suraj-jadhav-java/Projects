@@ -101,4 +101,13 @@ public class StudService {
         PageResponse<StudDetailsDto> pageResponse = new PageResponse<>(studDetailsDto);
         return pageResponse;
     }
+
+    // get age Greater than given value
+    public PageResponse<StudDetailsDto> getStudentByAgeGreaterThan(int age, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by("age").ascending());
+        Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.ageGreaterThanEqualTo(age), pageable);
+        if(pageNo >= page.getTotalPages()) throw new InvalidPageException("page " + pageNo + " not Exist!");
+        Page<StudDetailsDto> studDetailsDtoPage = page.map(mapper::toDto);
+        return new PageResponse<>(studDetailsDtoPage);
+    }
 }
