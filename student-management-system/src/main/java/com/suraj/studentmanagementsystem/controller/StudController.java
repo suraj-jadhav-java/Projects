@@ -2,12 +2,15 @@ package com.suraj.studentmanagementsystem.controller;
 
 import com.suraj.studentmanagementsystem.dto.PageResponse;
 import com.suraj.studentmanagementsystem.dto.StudDetailsDto;
+import com.suraj.studentmanagementsystem.entity.Gender;
 import com.suraj.studentmanagementsystem.service.StudService;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -22,6 +25,12 @@ public class StudController {
     }
 
     // CREATE
+    @PostMapping("/save-all")
+    public List<StudDetailsDto> saveAll(@RequestBody List<StudDetailsDto> studDetailsDto) {
+        return service.postAll(studDetailsDto);
+    }
+
+
     @PostMapping("/send-data")
     public ResponseEntity<StudDetailsDto> sendStudentData(@RequestBody StudDetailsDto dto) {
         StudDetailsDto output = service.postStudentData(dto);
@@ -43,5 +52,14 @@ public class StudController {
                     @RequestParam(required = false, defaultValue = "5") @Min(1) int size)
     {
         return service.getAllStudents(pageNo, size);
+    }
+
+    @GetMapping("/get-matching-gender")
+    public PageResponse<StudDetailsDto> getMatchingGender(
+            @RequestParam Gender gender,
+            @RequestParam(required = false, defaultValue = "0") int pageNo,
+            @RequestParam(required = false, defaultValue = "3") int pageSize
+    ) {
+        return service.getStudentByMatchingGender(gender, pageNo, pageSize);
     }
 }

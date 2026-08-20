@@ -2,16 +2,21 @@ package com.suraj.studentmanagementsystem.service;
 
 import com.suraj.studentmanagementsystem.dto.PageResponse;
 import com.suraj.studentmanagementsystem.dto.StudDetailsDto;
+import com.suraj.studentmanagementsystem.entity.Gender;
 import com.suraj.studentmanagementsystem.entity.StudDetailsEntity;
 import com.suraj.studentmanagementsystem.exception.InvalidPageException;
 import com.suraj.studentmanagementsystem.exception.StudentNotFoundException;
 import com.suraj.studentmanagementsystem.mapper.StudentMapper;
 import com.suraj.studentmanagementsystem.repository.StudRepository;
+import com.suraj.studentmanagementsystem.repository.specifications.StudentSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Service
@@ -24,6 +29,19 @@ public class StudService {
     public StudService(StudRepository repository, StudentMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;
+    }
+
+    public List<StudDetailsDto> postAll(List<StudDetailsDto> studDetailsDto) {
+        List<StudDetailsEntity> entities = new ArrayList<>();
+        for(StudDetailsDto dto : studDetailsDto) {
+            entities.add(mapper.toEntity(dto));
+        }
+        List<StudDetailsEntity> output = repository.saveAll(entities);
+        List<StudDetailsDto> list = new ArrayList<>();
+        for(StudDetailsEntity entity : output) {
+            list.add(mapper.toDto(entity));
+        }
+        return list;
     }
 
     // post call
@@ -40,6 +58,7 @@ public class StudService {
         return mapper.toDto(entity);
     }
 
+    // get All Student Details
     public PageResponse<StudDetailsDto> getAllStudents(int pageNo, int size) {
         /*
         // method 1
@@ -62,20 +81,24 @@ public class StudService {
         Pageable pageable = PageRequest.of(pageNo, size, Sort.by("name").ascending());
 
         Page<StudDetailsEntity> page = repository.findAll(pageable);
-        if(pageNo > page.getTotalPages()) {
+
+        if(pageNo >= page.getTotalPages()) {
             throw new InvalidPageException("Page " + pageNo + " dose Not Exist!");
         }
         Page<StudDetailsDto> detailsDto = page.map(mapper::toDto);
 
-        PageResponse<StudDetailsDto> pageResponse = new PageResponse<>();
+        PageResponse<StudDetailsDto> pageResponse = new PageResponse<>(detailsDto);
 
-        pageResponse.setPageNo(page.getNumber());
-        pageResponse.setPageSize(page.getSize());
-        pageResponse.setTotalPages(page.getTotalPages());
-        pageResponse.setTotalElements(page.getTotalElements());
-        pageResponse.setLast(page.isLast());
-        pageResponse.setContent(detailsDto.getContent());
+        return pageResponse;
+    }
 
+    // get Student with matching gender
+    public PageResponse<StudDetailsDto> getStudentByMatchingGender(Gender gender, int pageNo, int pageSize) {
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Page<StudDetailsEntity> page = repository.findAll(StudentSpecifications.hasGender(gender), pageable);
+        if(pageNo >= page.getTotalPages()) throw new InvalidPageException("page Number " + pageNo + " does Not Exist.!");
+        Page<StudDetailsDto> studDetailsDto = page.map(entity -> mapper.toDto(entity));
+        PageResponse<StudDetailsDto> pageResponse = new PageResponse<>(studDetailsDto);
         return pageResponse;
     }
 }

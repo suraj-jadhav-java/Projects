@@ -1,5 +1,7 @@
 package com.suraj.studentmanagementsystem.dto;
 
+import org.springframework.data.domain.Page;
+
 import java.util.List;
 
 public class PageResponse<T> {
@@ -12,6 +14,15 @@ public class PageResponse<T> {
     private boolean last;
 
     public PageResponse() {}
+
+    public PageResponse(Page<T> page) {
+        this.content = page.getContent();
+        this.pageNo = page.getNumber();
+        this.pageSize = page.getSize();
+        this.totalPages = page.getTotalPages();
+        this.totalElements = page.getTotalElements();
+        this.last = page.isLast();
+    }
 
     public int getPageNo() {
         return pageNo;
