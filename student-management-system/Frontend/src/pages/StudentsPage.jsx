@@ -145,7 +145,7 @@ function StudentsPage() {
             setShowForm(false);
             setEditingStudent(null);
 
-            setSearchInput("");
+            //setSearchInput("");
             setSearchName("");
             setPageNo(0);
 
